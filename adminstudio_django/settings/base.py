@@ -52,18 +52,39 @@ def _is_running_tests() -> bool:
     )
 
 
+def _sentry_data_collection() -> dict:
+    # sentry-sdk 3 removed send_default_pii. Its defaults collect user info, bodies and
+    # headers (the old send_default_pii=True); False maps to the restrictive config
+    # from the SDK 3 migration guide.
+    if SENTRY_SEND_DEFAULT_PII:
+        return {}
+    terms = ["forwarded", "-ip", "remote-", "via", "-user"]
+    return {
+        "data_collection": {
+            "user_info": False,
+            "http_bodies": [],
+            "graphql": {"document": False, "variables": False},
+            "gen_ai": {"inputs": False, "outputs": False},
+            "mcp": {"inputs": False, "outputs": False},
+            "database_query_data": False,
+            "queues": False,
+            "http_headers": {"request": {"mode": "denylist", "terms": terms}},
+            "cookies": {"mode": "denylist", "terms": terms},
+            "url_query_params": {"mode": "denylist", "terms": terms},
+        }
+    }
+
+
 if SENTRY_DSN and not _is_running_tests():
     sentry_sdk.init(
         dsn=SENTRY_DSN,
-        send_default_pii=SENTRY_SEND_DEFAULT_PII,
-        enable_logs=True,
+        **_sentry_data_collection(),
         environment=os.environ.get("SENTRY_ENVIRONMENT") or os.environ.get("DJANGO_ENV", "local"),
         integrations=[
             LoggingIntegration(
-                level=logging.INFO,
+                breadcrumb_level=logging.INFO,
                 event_level=logging.ERROR,
-                sentry_logs_level=logging.INFO,
-                capture_sentry_logs=True,
+                level=logging.INFO,
             )
         ],
     )
