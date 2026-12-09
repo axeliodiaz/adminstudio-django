@@ -1,5 +1,5 @@
 Django==6.1.4
-sentry-sdk[django]==2.77.0
+sentry-sdk==3.0.2
 black==26.12.0
 djangorestframework==3.18.3
 drf-expiring-token==1.1.2
