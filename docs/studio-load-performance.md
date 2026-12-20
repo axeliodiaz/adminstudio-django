@@ -2,7 +2,7 @@
 
 ## Despliegue en Render
 
-- **Imagen / comando**: `Dockerfile` → `scripts/render_start.sh` (Gunicorn en `0.0.0.0:80`, migraciones y seeds en segundo plano).
+- **Imagen / comando**: `Dockerfile` → `scripts/render_start.sh` (Gunicorn en `0.0.0.0:80`, migraciones en segundo plano; los seeds demo y de FAQ ya **no** corren en el arranque).
 - **Rama que despliega**: `develop` (`origin/HEAD`). Confirmar en el dashboard del servicio *adminstudio-django* (Settings → Build & Deploy → Branch).
 - **Mejoras de rendimiento**: merge del PR #187 a `develop` (caché pública, N+1, `/api/healthcheck/live/`).
 
@@ -11,8 +11,20 @@
 Render apaga el servicio tras ~15 min sin tráfico. La primera petición paga:
 
 1. Arranque del contenedor + Gunicorn.
-2. Migraciones/seeds en background (`render_start.sh`).
+2. Migraciones en background (`render_start.sh`).
 3. Conexión a Postgres remoto (healthcheck completo y primeros endpoints).
+
+### Seeds bajo demanda (STU-488)
+
+`scripts/render_start.sh` ya no corre los seeds demo ni los de FAQ: en el plan free cada cold start los repetía y la API respondía 429 mientras tanto. Cuando haga falta (base nueva, contenido nuevo de FAQ, extender los calendarios demo) se corren a mano:
+
+```bash
+python manage.py seed_demo_data                                  # todos, en orden
+python manage.py seed_demo_data --only seed_reports_faq          # solo uno
+python manage.py seed_demo_data --keep-going                     # no parar en el primer fallo
+```
+
+Cada paso es idempotente: no borra ni reescribe filas existentes, solo completa lo que falta. El arranque del contenedor sigue haciendo `migrate`, `createcachetable`, `ensure_superuser`, `load_versioned_fixtures` y `refresh_reports --resume`.
 
 ## Keep-alive (GitHub Actions)
 
