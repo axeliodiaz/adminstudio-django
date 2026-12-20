@@ -5,9 +5,9 @@ from unittest.mock import patch
 
 from django.core.management import CommandError, call_command
 
-from apps.common.management.commands.seed_demo_data import STEP_NAMES
+from apps.users.management.commands.seed_demo_data import STEP_NAMES
 
-PATCH_TARGET = "apps.common.management.commands.seed_demo_data.call_command"
+PATCH_TARGET = "apps.users.management.commands.seed_demo_data.call_command"
 RENDER_START = Path(__file__).resolve().parents[3] / "scripts" / "render_start.sh"
 
 
