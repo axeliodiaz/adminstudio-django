@@ -3,7 +3,7 @@
 ## Despliegue en Render
 
 - **Imagen / comando**: `Dockerfile` → `scripts/render_start.sh` (Gunicorn en `0.0.0.0:80`, migraciones en segundo plano; los seeds demo y de FAQ ya **no** corren en el arranque).
-- **Rama que despliega**: `develop` (`origin/HEAD`). Confirmar en el dashboard del servicio *adminstudio-django* (Settings → Build & Deploy → Branch).
+- **Rama que despliega**: `main` (verificado en el dashboard del servicio *adminstudio-django*, Settings → Build & Deploy → Branch, 2026-12-23). Un merge a `develop` **no** despliega: el cambio llega a producción recién con un release `develop` → `main`.
 - **Mejoras de rendimiento**: merge del PR #187 a `develop` (caché pública, N+1, `/api/healthcheck/live/`).
 
 ## Cold start (plan gratuito)
